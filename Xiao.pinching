@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Xiao Pinch Interaction (Fan Site)</title>
+
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(#0b1c2d, #000);
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 20px;
+  }
+
+  #game {
+    position: relative;
+    width: 400px;
+    height: 500px;
+    margin: 30px auto;
+  }
+
+  #xiao {
+    width: 100%;
+    user-select: none;
+    touch-action: none;
+    transition: transform 0.2s ease;
+  }
+
+  /* Pinch reaction */
+  .pinched {
+    transform: scaleX(0.85) scaleY(1.1);
+  }
+
+  .shake {
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+  }
+
+  #dialogue {
+    margin-top: 15px;
+    color: cyan;
+    font-style: italic;
+    min-height: 30px;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🤏 Pinch Xiao</h1>
+<p>Pinch Xiao’s skin (mobile) or drag inward (desktop)</p>
+
+<div id="game">
+  <!-- Replace with your Xiao image -->
+  <img id="xiao" src="https://i.imgur.com/0KQJZpK.png" alt="Xiao">
+</div>
+
+<div id="dialogue">"...Don't touch me."</div>
+
+<script>
+  const xiao = document.getElementById("xiao");
+  const dialogue = document.getElementById("dialogue");
+
+  let startDistance = null;
+
+  const reactions = [
+    "W-What are you doing?",
+    "Stop that.",
+    "This is inappropriate.",
+    "...Tch.",
+    "You test my patience."
+  ];
+
+  function react() {
+    xiao.classList.add("pinched", "shake");
+    dialogue.innerText = reactions[Math.floor(Math.random() * reactions.length)];
+
+    setTimeout(() => {
+      xiao.classList.remove("pinched", "shake");
+    }, 300);
+  }
+
+  /* Mobile pinch detection */
+  xiao.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      startDistance = getDistance(e.touches[0], e.touches[1]);
+    }
+  });
+
+  xiao.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && startDistance) {
+      const newDistance = getDistance(e.touches[0], e.touches[1]);
+      if (newDistance < startDistance - 20) {
+        react();
+        startDistance = null;
+      }
+    }
+  });
+
+  xiao.addEventListener("touchend", () => {
+    startDistance = null;
+  });
+
+  function getDistance(t1, t2) {
+    return Math.hypot(
+      t2.clientX - t1.clientX,
+      t2.clientY - t1.clientY
+    );
+  }
+
+  /* Desktop pinch simulation (mouse drag inward) */
+  let mouseDown = false;
+  let startX = 0;
+
+  xiao.addEventListener("mousedown", (e) => {
+    mouseDown = true;
+    startX = e.clientX;
+  });
+
+  document.addEventListener("mouseup", () => {
+    mouseDown = false;
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (mouseDown) {
+      if (Math.abs(e.clientX - startX) < 30) {
+        react();
+        mouseDown = false;
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
